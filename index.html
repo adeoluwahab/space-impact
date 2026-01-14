@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>Space Impact</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Game Container -->
+      <div class="game-header">
+        <h1 class="game-title">SPACE IMPACT</h1>
+        <p class="game-subtitle">Classic Game - Remastered</p>
+      </div>
+
+      <!-- Game Stats -->
+      <div class="stats-container" id="statsContainer">
+        <div class="stat">
+          Score: <span id="score" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          Level: <span id="level" class="stat-value">1</span>
+        </div>
+        <div class="stat">
+          Lives: <span id="lives" class="stat-value">❤️❤️❤️</span>
+        </div>
+      </div>
+
+      <!-- Health Bars -->
+      <div class="health-container" id="healthContainer">
+        <span class="health-label">Health:</span>
+        <div class="health-bar">
+          <div id="healthBar" class="health-fill"></div>
+        </div>
+        <span class="health-label" id="shieldLabel" style="display: none"
+          >Shield:</span
+        >
+        <div
+          class="health-bar shield-bar"
+          id="shieldBarContainer"
+          style="display: none"
+        >
+          <div id="shieldBar" class="shield-fill"></div>
+        </div>
+      </div>
+
+      <!-- Canvas Container -->
+      <div class="canvas-container">
+        <canvas id="gameCanvas" width="800" height="400"></canvas>
+
+        <!-- Menu Overlay -->
+        <div id="menuOverlay" class="overlay">
+          <div class="menu-content">
+            <div class="menu-icon">🚀</div>
+            <h2 class="menu-title">SPACE IMPACT</h2>
+            <button class="btn btn-primary" id="startBtn">START GAME</button>
+            <button
+              class="btn btn-secondary"
+              id="continueBtn"
+              style="display: none"
+            >
+              CONTINUE GAME
+            </button>
+
+            <div class="control-selection">
+              <p class="control-label">Control Mode:</p>
+              <div class="control-buttons">
+                <button
+                  class="btn-control active"
+                  id="keyboardBtn"
+                  data-mode="keyboard"
+                >
+                  Keyboard
+                </button>
+                <button class="btn-control" id="mouseBtn" data-mode="mouse">
+                  Mouse
+                </button>
+                <button class="btn-control" id="touchBtn" data-mode="touch">
+                  Touch
+                </button>
+                <button class="btn-control" id="gamepadBtn" data-mode="gamepad">
+                  Gamepad
+                </button>
+              </div>
+            </div>
+
+            <div class="control-info" id="controlInfo">
+              <p>Arrow Keys: Move | Space: Shoot | ESC: Pause</p>
+            </div>
+
+            <div class="sound-toggle">
+              <button class="btn-icon" id="soundToggle">
+                <span id="soundIcon">🔊</span> Sound:
+                <span id="soundStatus">ON</span>
+              </button>
+            </div>
+
+            <div class="highscores" id="highscoresContainer">
+              <h3 class="highscore-title">🏆 Top Scores</h3>
+              <div id="highscoresList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pauseOverlay" class="overlay" style="display: none">
+          <div class="menu-content">
+            <div class="menu-icon">⏸️</div>
+            <h2 class="menu-title">PAUSED</h2>
+            <button class="btn btn-primary" id="resumeBtn">RESUME</button>
+            <button class="btn btn-secondary" id="mainMenuBtn">
+              MAIN MENU
+            </button>
+          </div>
+        </div>
+
+        <!-- Level Complete Overlay -->
+        <div id="levelCompleteOverlay" class="overlay" style="display: none">
+          <div class="menu-content">
+            <div class="menu-icon">🏆</div>
+            <h2 class="menu-title">
+              LEVEL <span id="completedLevel">1</span> COMPLETE!
+            </h2>
+            <p class="menu-score">Score: <span id="levelScore">0</span></p>
+            <p class="menu-reward" id="rewardText" style="display: none"></p>
+            <button class="btn btn-primary" id="nextLevelBtn">
+              NEXT LEVEL
+            </button>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="gameOverOverlay" class="overlay" style="display: none">
+          <div class="menu-content">
+            <div class="menu-icon">💥</div>
+            <h2 class="menu-title game-over">GAME OVER</h2>
+            <p class="menu-score">
+              Final Score: <span id="finalScore">0</span>
+            </p>
+            <p class="menu-level">
+              Level Reached: <span id="finalLevel">1</span>
+            </p>
+            <button class="btn btn-primary" id="playAgainBtn">
+              PLAY AGAIN
+            </button>
+            <button class="btn btn-secondary" id="menuBtn">MAIN MENU</button>
+          </div>
+        </div>
+
+        <!-- Touch Controls -->
+        <div id="touchControls" class="touch-controls" style="display: none">
+          <div class="joystick-container">
+            <div id="joystick" class="joystick">
+              <div id="joystickKnob" class="joystick-knob"></div>
+            </div>
+          </div>
+          <div class="shoot-button-container">
+            <button id="shootBtn" class="shoot-button">FIRE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weapon Indicator -->
+      <div class="weapon-indicator" id="weaponIndicator" style="display: none">
+        <span>⚡</span>
+        <span id="weaponName">NORMAL</span>
+        <span id="weaponTimer" class="weapon-timer"></span>
+      </div>
+
+      <!-- Controls Info Footer -->
+      <div class="controls-footer">
+        <p id="controlsText">🎮 Arrow Keys to Move | SPACE to Shoot</p>
+        <p>💎 Collect powerups: Spread Shot, Rapid Fire, Shield, Health</p>
+        <p>
+          🎯 Every 10 levels unlocks MEGA WEAPON! Current best: Level
+          <span id="bestLevel">1</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/audio.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/particle.js"></script>
+    <script src="js/bullet.js"></script>
+    <script src="js/powerup.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/enemy.js"></script>
+    <script src="js/boss.js"></script>
+    <script src="js/controls.js"></script>
+    <script src="js/game.js"></script>
+  </body>
+</html>
